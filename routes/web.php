@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Guru\DashboardController as GuruDashboard;
 use App\Http\Controllers\Guru\SiswaController;
+use App\Http\Controllers\Guru\JadwalSettingController;
 use App\Http\Controllers\Siswa\DashboardController as SiswaDashboard;
 use App\Http\Controllers\Siswa\ProfilController;
 
@@ -15,6 +16,8 @@ Route::middleware(['auth', 'role:guru'])->prefix('guru')->name('guru.')->group(f
     Route::get('/dashboard', [GuruDashboard::class, 'index'])->name('dashboard');
     Route::get('/siswa', [SiswaController::class, 'index'])->name('siswa.index');
     Route::post('/siswa/import', [SiswaController::class, 'import'])->name('siswa.import');
+    Route::get('/jadwal', [JadwalSettingController::class, 'edit'])->name('jadwal.edit');
+    Route::put('/jadwal', [JadwalSettingController::class, 'update'])->name('jadwal.update');
 });
 
 // Routes Siswa
