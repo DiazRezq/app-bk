@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Siswa;
 
 use App\Http\Controllers\Controller;
 use App\Models\LaporanKonseling;
+use App\Models\Psikotes;
+use Illuminate\Support\Facades\Storage;
 
 class LaporanController extends Controller
 {
@@ -14,7 +16,11 @@ class LaporanController extends Controller
                                    ->latest()
                                    ->paginate(10);
 
-        return view('siswa.laporan.index', compact('laporan'));
+        $psikotes = Psikotes::where('siswa_id', auth()->id())
+                            ->latest()
+                            ->get();
+
+        return view('siswa.laporan.index', compact('laporan', 'psikotes'));
     }
 
     public function show(LaporanKonseling $laporan)

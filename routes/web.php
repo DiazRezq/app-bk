@@ -11,6 +11,7 @@ use App\Http\Controllers\Siswa\DashboardController as SiswaDashboard;
 use App\Http\Controllers\Siswa\ProfilController;
 use App\Http\Controllers\Siswa\BookingController as SiswaBookingController;
 use App\Http\Controllers\Siswa\LaporanController as SiswaLaporanController;
+use App\Http\Controllers\Siswa\NotifikasiController;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -60,6 +61,7 @@ Route::middleware(['auth', 'role:siswa'])->prefix('siswa')->name('siswa.')->grou
     // Semua route lain wajib profil lengkap
     Route::middleware('profile.completed')->group(function () {
         Route::get('/dashboard', [SiswaDashboard::class, 'index'])->name('dashboard');
+        Route::post('/notifikasi/baca', [NotifikasiController::class, 'tandaiBaca'])->name('notifikasi.baca');
 
         // Booking
         Route::get('/booking', [SiswaBookingController::class, 'index'])->name('booking.index');
