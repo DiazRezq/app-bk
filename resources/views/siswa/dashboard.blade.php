@@ -37,7 +37,7 @@
     </div>
 
     {{-- Menu utama --}}
-    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 32px;">
+    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px;"">
 
         <a href="{{ route('siswa.booking.create') }}"
            style="display: block; background: #eff6ff; border: 1px solid #bfdbfe;
@@ -72,6 +72,14 @@
                 </span>
             @endif
         </a>
+        <a href="{{ route('siswa.instrumen.index') }}"
+   style="display: block; background: #fff7ed; border: 1px solid #fed7aa;
+          padding: 24px; border-radius: 10px; text-decoration: none; color: #9a3412;
+          text-align: center;">
+    <div style="font-size: 2rem; margin-bottom: 8px;">📝</div>
+    <div style="font-weight: bold;">Angket & Instrumen</div>
+    <div style="font-size: 0.875rem; color: #6b7280;">Isi angket dari guru BK</div>
+</a>
 
     </div>
 

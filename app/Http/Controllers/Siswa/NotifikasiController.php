@@ -3,9 +3,13 @@
 namespace App\Http\Controllers\Siswa;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 
 class NotifikasiController extends Controller
 {
-    //
+    public function tandaiBaca()
+    {
+        auth()->user()->unreadNotifications->markAsRead();
+
+        return back()->with('success', 'Semua notifikasi sudah ditandai dibaca.');
+    }
 }

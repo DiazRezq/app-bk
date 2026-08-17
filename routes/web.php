@@ -12,6 +12,8 @@ use App\Http\Controllers\Siswa\ProfilController;
 use App\Http\Controllers\Siswa\BookingController as SiswaBookingController;
 use App\Http\Controllers\Siswa\LaporanController as SiswaLaporanController;
 use App\Http\Controllers\Siswa\NotifikasiController;
+use App\Http\Controllers\Guru\InstrumenController;
+use App\Http\Controllers\Siswa\InstrumenController as SiswaInstrumenController;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -47,6 +49,17 @@ Route::middleware(['auth', 'role:guru'])->prefix('guru')->name('guru.')->group(f
     Route::get('/psikotes', [PsikotesController::class, 'index'])->name('psikotes.index');
     Route::get('/psikotes/create', [PsikotesController::class, 'create'])->name('psikotes.create');
     Route::post('/psikotes', [PsikotesController::class, 'store'])->name('psikotes.store');
+
+
+    // Instrumen
+    Route::get('/instrumen', [InstrumenController::class, 'index'])->name('instrumen.index');
+    Route::get('/instrumen/create', [InstrumenController::class, 'create'])->name('instrumen.create');
+    Route::post('/instrumen', [InstrumenController::class, 'store'])->name('instrumen.store');
+    Route::get('/instrumen/{instrumen}', [InstrumenController::class, 'show'])->name('instrumen.show');
+    Route::post('/instrumen/{instrumen}/question', [InstrumenController::class, 'addQuestion'])->name('instrumen.question.add');
+    Route::patch('/instrumen/{instrumen}/publish', [InstrumenController::class, 'publish'])->name('instrumen.publish');
+    Route::patch('/instrumen/{instrumen}/close', [InstrumenController::class, 'close'])->name('instrumen.close');
+    Route::get('/instrumen/{instrumen}/rekap', [InstrumenController::class, 'rekap'])->name('instrumen.rekap');
 });
 
 // ═══════════════════════════════
@@ -62,6 +75,9 @@ Route::middleware(['auth', 'role:siswa'])->prefix('siswa')->name('siswa.')->grou
     Route::middleware('profile.completed')->group(function () {
         Route::get('/dashboard', [SiswaDashboard::class, 'index'])->name('dashboard');
         Route::post('/notifikasi/baca', [NotifikasiController::class, 'tandaiBaca'])->name('notifikasi.baca');
+        Route::get('/instrumen', [SiswaInstrumenController::class, 'index'])->name('instrumen.index');
+        Route::get('/instrumen/{instrumen}', [SiswaInstrumenController::class, 'show'])->name('instrumen.show');
+        Route::post('/instrumen/{instrumen}', [SiswaInstrumenController::class, 'submit'])->name('instrumen.submit');
 
         // Booking
         Route::get('/booking', [SiswaBookingController::class, 'index'])->name('booking.index');
