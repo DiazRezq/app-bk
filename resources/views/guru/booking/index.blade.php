@@ -1,126 +1,119 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <title>Kelola Booking</title>
-</head>
-<body style="font-family: sans-serif; padding: 40px;">
+<x-layouts.guru title="Kelola Booking">
 
-    <h1>Kelola Booking Konseling</h1>
-
-    @if(session('success'))
-        <div style="background: #d1fae5; padding: 12px; border-radius: 6px; margin-bottom: 16px;">
-            {{ session('success') }}
+    <div class="bg-white rounded-xl border border-gray-200">
+        <div class="px-5 py-4 border-b border-gray-100">
+            <h2 class="text-sm font-semibold text-gray-700">Daftar Booking Masuk</h2>
         </div>
-    @endif
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead>
+                    <tr class="bg-gray-50 text-xs text-gray-500 uppercase tracking-wide">
+                        <th class="px-5 py-3 text-left">Siswa</th>
+                        <th class="px-5 py-3 text-left">Tanggal & Jam</th>
+                        <th class="px-5 py-3 text-left">Topik</th>
+                        <th class="px-5 py-3 text-left">Status</th>
+                        <th class="px-5 py-3 text-left">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    @forelse($bookings as $booking)
+                        @php
+                            $statusClass = match($booking->status) {
+                                'pending'   => 'bg-amber-100 text-amber-700',
+                                'approved'  => 'bg-green-100 text-green-700',
+                                'rejected'  => 'bg-red-100 text-red-700',
+                                'completed' => 'bg-blue-100 text-blue-700',
+                                default     => 'bg-gray-100 text-gray-700',
+                            };
+                        @endphp
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="px-5 py-3">
+                                <div class="flex items-center gap-3">
+                                    @if($booking->siswa->siswaProfile?->foto)
+                                        <img src="{{ Storage::url($booking->siswa->siswaProfile->foto) }}"
+                                             class="w-8 h-8 rounded-full object-cover">
+                                    @else
+                                        <div class="w-8 h-8 rounded-full bg-violet-100 flex items-center
+                                                    justify-center text-violet-600 text-xs font-bold">
+                                            {{ substr($booking->siswa->name, 0, 1) }}
+                                        </div>
+                                    @endif
+                                    <div>
+                                        <div class="text-sm font-medium text-gray-800">{{ $booking->siswa->name }}</div>
+                                        <div class="text-xs text-gray-400">{{ $booking->siswa->siswaProfile->kelas ?? '-' }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-5 py-3">
+                                <div class="text-sm text-gray-800">{{ $booking->tanggal }}</div>
+                                <div class="text-xs text-gray-400">
+                                    {{ substr($booking->jam_mulai, 0, 5) }} - {{ substr($booking->jam_selesai, 0, 5) }}
+                                </div>
+                            </td>
+                            <td class="px-5 py-3 text-sm text-gray-600 max-w-xs truncate">
+                                {{ $booking->topik }}
+                            </td>
+                            <td class="px-5 py-3">
+                                <span class="text-xs font-medium px-2.5 py-1 rounded-full {{ $statusClass }}">
+                                    {{ ucfirst($booking->status) }}
+                                </span>
+                            </td>
+                            <td class="px-5 py-3">
+                                @if($booking->status === 'pending')
+                                    <div class="flex flex-col gap-2">
+                                        <form action="{{ route('guru.booking.approve', $booking) }}" method="POST">
+                                            @csrf @method('PATCH')
+                                            <button type="submit"
+                                                    class="w-full bg-green-50 hover:bg-green-100 text-green-700
+                                                           text-xs font-medium px-3 py-1.5 rounded-lg transition-colors">
+                                                ✓ Setujui
+                                            </button>
+                                        </form>
+                                        <button onclick="toggleReject({{ $booking->id }})"
+                                                class="w-full bg-red-50 hover:bg-red-100 text-red-600
+                                                       text-xs font-medium px-3 py-1.5 rounded-lg transition-colors">
+                                            ✕ Tolak
+                                        </button>
+                                        <div id="reject-{{ $booking->id }}" class="hidden mt-1">
+                                            <form action="{{ route('guru.booking.reject', $booking) }}" method="POST">
+                                                @csrf @method('PATCH')
+                                                <textarea name="catatan_guru" rows="2" required
+                                                          placeholder="Alasan penolakan..."
+                                                          class="w-full text-xs border border-red-200 rounded-lg p-2
+                                                                 mb-2 focus:outline-none focus:ring-1 focus:ring-red-300"></textarea>
+                                                <button type="submit"
+                                                        class="w-full bg-red-500 hover:bg-red-600 text-white
+                                                               text-xs font-medium px-3 py-1.5 rounded-lg transition-colors">
+                                                    Konfirmasi Tolak
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                @else
+                                    <span class="text-xs text-gray-400">—</span>
+                                @endif
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5" class="px-5 py-10 text-center text-sm text-gray-400">
+                                Belum ada booking masuk.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+        <div class="px-5 py-4">{{ $bookings->links() }}</div>
+    </div>
 
-    <table style="width: 100%; border-collapse: collapse;">
-        <thead>
-            <tr style="background: #f3f4f6;">
-                <th style="padding: 10px; text-align: left; border: 1px solid #e5e7eb;">Siswa</th>
-                <th style="padding: 10px; text-align: left; border: 1px solid #e5e7eb;">Kelas</th>
-                <th style="padding: 10px; text-align: left; border: 1px solid #e5e7eb;">Tanggal</th>
-                <th style="padding: 10px; text-align: left; border: 1px solid #e5e7eb;">Jam</th>
-                <th style="padding: 10px; text-align: left; border: 1px solid #e5e7eb;">Topik</th>
-                <th style="padding: 10px; text-align: left; border: 1px solid #e5e7eb;">Status</th>
-                <th style="padding: 10px; text-align: left; border: 1px solid #e5e7eb;">Aksi</th>
-            </tr>
-        </thead>
-        <tbody>
-            @forelse($bookings as $booking)
-                @php
-                    $statusColor = match($booking->status) {
-                        'pending'   => '#fef3c7',
-                        'approved'  => '#d1fae5',
-                        'rejected'  => '#fee2e2',
-                        'completed' => '#e0e7ff',
-                        default     => '#f3f4f6',
-                    };
-                @endphp
-                <tr>
-                    <td style="padding: 10px; border: 1px solid #e5e7eb;">
-                        @if($booking->siswa->siswaProfile?->foto)
-                            <img src="{{ Storage::url($booking->siswa->siswaProfile->foto) }}"
-                                 style="width:36px; height:36px; border-radius:50%; object-fit:cover; vertical-align:middle; margin-right:8px;">
-                        @endif
-                        {{ $booking->siswa->name }}
-                    </td>
-                    <td style="padding: 10px; border: 1px solid #e5e7eb;">
-                        {{ $booking->siswa->siswaProfile->kelas ?? '-' }}
-                    </td>
-                    <td style="padding: 10px; border: 1px solid #e5e7eb;">{{ $booking->tanggal }}</td>
-                    <td style="padding: 10px; border: 1px solid #e5e7eb;">
-                        {{ substr($booking->jam_mulai, 0, 5) }} - {{ substr($booking->jam_selesai, 0, 5) }}
-                    </td>
-                    <td style="padding: 10px; border: 1px solid #e5e7eb;">{{ $booking->topik }}</td>
-                    <td style="padding: 10px; border: 1px solid #e5e7eb;">
-                        <span style="background: {{ $statusColor }}; padding: 4px 10px; border-radius: 12px; font-size: 0.875rem;">
-                            {{ ucfirst($booking->status) }}
-                        </span>
-                    </td>
-                    <td style="padding: 10px; border: 1px solid #e5e7eb;">
-                        @if($booking->status === 'pending')
-                            {{-- Tombol Setujui --}}
-                            <form action="{{ route('guru.booking.approve', $booking) }}"
-                                  method="POST" style="display:inline;">
-                                @csrf @method('PATCH')
-                                <button type="submit"
-                                        style="background:#10b981; color:white; padding:6px 12px;
-                                               border:none; border-radius:4px; cursor:pointer; margin-right:4px;">
-                                    Setujui
-                                </button>
-                            </form>
-
-                            {{-- Tombol Tolak dengan modal sederhana --}}
-                            <button onclick="toggleReject({{ $booking->id }})"
-                                    style="background:#ef4444; color:white; padding:6px 12px;
-                                           border:none; border-radius:4px; cursor:pointer;">
-                                Tolak
-                            </button>
-
-                            {{-- Form penolakan --}}
-                            <div id="reject-{{ $booking->id }}"
-                                 style="display:none; margin-top:8px; padding:12px;
-                                        background:#fef2f2; border-radius:6px;">
-                                <form action="{{ route('guru.booking.reject', $booking) }}" method="POST">
-                                    @csrf @method('PATCH')
-                                    <textarea name="catatan_guru" rows="2" required
-                                              placeholder="Tuliskan alasan penolakan..."
-                                              style="width:100%; padding:6px; border:1px solid #fca5a5;
-                                                     border-radius:4px; margin-bottom:8px;"></textarea>
-                                    <button type="submit"
-                                            style="background:#ef4444; color:white; padding:6px 12px;
-                                                   border:none; border-radius:4px; cursor:pointer;">
-                                        Konfirmasi Tolak
-                                    </button>
-                                </form>
-                            </div>
-                        @else
-                            <span style="color:#9ca3af; font-size:0.875rem;">—</span>
-                        @endif
-                    </td>
-                </tr>
-            @empty
-                <tr>
-                    <td colspan="7" style="padding: 20px; text-align: center; color: #6b7280;">
-                        Belum ada booking masuk.
-                    </td>
-                </tr>
-            @endforelse
-        </tbody>
-    </table>
-
-    {{ $bookings->links() }}
-
-    <br>
-    <a href="{{ route('guru.dashboard') }}">← Kembali ke Dashboard</a>
+    <div class="h-16 lg:h-0"></div>
 
 <script>
     function toggleReject(id) {
         const el = document.getElementById('reject-' + id);
-        el.style.display = el.style.display === 'none' ? 'block' : 'none';
+        el.classList.toggle('hidden');
     }
 </script>
 
-</body>
-</html>
+</x-layouts.guru>
