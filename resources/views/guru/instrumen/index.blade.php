@@ -1,77 +1,59 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <title>Instrumen & Angket</title>
-</head>
-<body style="font-family: sans-serif; padding: 40px;">
+<x-layouts.guru title="Instrumen & Angket">
 
-    <h1>Instrumen & Angket</h1>
+    <div class="flex justify-between items-center mb-5">
+        <div></div>
+        <a href="{{ route('guru.instrumen.create') }}"
+           class="bg-violet-600 hover:bg-violet-700 text-white text-sm font-medium
+                  px-4 py-2 rounded-lg transition-colors">
+            + Buat Instrumen Baru
+        </a>
+    </div>
 
-    @if(session('success'))
-        <div style="background: #d1fae5; padding: 12px; border-radius: 6px; margin-bottom: 16px;">
-            {{ session('success') }}
-        </div>
-    @endif
-
-    <a href="{{ route('guru.instrumen.create') }}"
-       style="display: inline-block; background: #3b82f6; color: white; padding: 8px 20px;
-              border-radius: 6px; text-decoration: none; margin-bottom: 24px;">
-        + Buat Instrumen Baru
-    </a>
-
-    <table style="width: 100%; border-collapse: collapse;">
-        <thead>
-            <tr style="background: #f3f4f6;">
-                <th style="padding: 10px; text-align: left; border: 1px solid #e5e7eb;">Judul</th>
-                <th style="padding: 10px; text-align: left; border: 1px solid #e5e7eb;">Jumlah Soal</th>
-                <th style="padding: 10px; text-align: left; border: 1px solid #e5e7eb;">Status</th>
-                <th style="padding: 10px; text-align: left; border: 1px solid #e5e7eb;">Dibuat</th>
-                <th style="padding: 10px; text-align: left; border: 1px solid #e5e7eb;">Aksi</th>
-            </tr>
-        </thead>
-        <tbody>
-            @forelse($instrumens as $item)
-                @php
-                    $statusColor = match($item->status) {
-                        'draft'     => '#fef3c7',
-                        'published' => '#d1fae5',
-                        'closed'    => '#fee2e2',
-                        default     => '#f3f4f6',
-                    };
-                @endphp
-                <tr>
-                    <td style="padding: 10px; border: 1px solid #e5e7eb;">{{ $item->judul }}</td>
-                    <td style="padding: 10px; border: 1px solid #e5e7eb;">{{ $item->questions_count }} soal</td>
-                    <td style="padding: 10px; border: 1px solid #e5e7eb;">
-                        <span style="background: {{ $statusColor }}; padding: 4px 10px;
-                                     border-radius: 12px; font-size: 0.875rem;">
-                            {{ ucfirst($item->status) }}
-                        </span>
-                    </td>
-                    <td style="padding: 10px; border: 1px solid #e5e7eb;">
-                        {{ $item->created_at->format('d/m/Y') }}
-                    </td>
-                    <td style="padding: 10px; border: 1px solid #e5e7eb;">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        @forelse($instrumens as $item)
+            @php
+                $statusClass = match($item->status) {
+                    'draft'     => 'bg-amber-100 text-amber-700',
+                    'published' => 'bg-green-100 text-green-700',
+                    'closed'    => 'bg-gray-100 text-gray-500',
+                    default     => 'bg-gray-100 text-gray-500',
+                };
+            @endphp
+            <div class="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-sm transition-shadow">
+                <div class="flex items-start justify-between mb-3">
+                    <span class="text-xs font-medium px-2.5 py-1 rounded-full {{ $statusClass }}">
+                        {{ ucfirst($item->status) }}
+                    </span>
+                    <span class="text-xs text-gray-400">{{ $item->created_at->format('d/m/Y') }}</span>
+                </div>
+                <h3 class="text-sm font-semibold text-gray-800 mb-1">{{ $item->judul }}</h3>
+                <p class="text-xs text-gray-400 mb-4 line-clamp-2">
+                    {{ $item->deskripsi ?? 'Tidak ada deskripsi.' }}
+                </p>
+                <div class="flex items-center justify-between">
+                    <span class="text-xs text-gray-500">{{ $item->questions_count }} soal</span>
+                    <div class="flex gap-2">
                         <a href="{{ route('guru.instrumen.show', $item) }}"
-                           style="color: #3b82f6; margin-right: 8px;">Kelola</a>
+                           class="text-xs font-medium text-violet-600 hover:text-violet-800">
+                            Kelola
+                        </a>
+                        <span class="text-gray-200">|</span>
                         <a href="{{ route('guru.instrumen.rekap', $item) }}"
-                           style="color: #6b7280;">Rekap</a>
-                    </td>
-                </tr>
-            @empty
-                <tr>
-                    <td colspan="5" style="padding: 20px; text-align: center; color: #6b7280;">
-                        Belum ada instrumen.
-                    </td>
-                </tr>
-            @endforelse
-        </tbody>
-    </table>
+                           class="text-xs font-medium text-gray-500 hover:text-gray-700">
+                            Rekap
+                        </a>
+                    </div>
+                </div>
+            </div>
+        @empty
+            <div class="col-span-3 bg-white rounded-xl border border-gray-200 p-10 text-center">
+                <div class="text-4xl mb-3">📝</div>
+                <p class="text-sm text-gray-500">Belum ada instrumen. Buat instrumen pertamamu!</p>
+            </div>
+        @endforelse
+    </div>
 
-    {{ $instrumens->links() }}
-    <br>
-    <a href="{{ route('guru.dashboard') }}">← Kembali ke Dashboard</a>
+    <div class="mt-5">{{ $instrumens->links() }}</div>
+    <div class="h-16 lg:h-0"></div>
 
-</body>
-</html>
+</x-layouts.guru>

@@ -54,6 +54,12 @@
         </div>
 
         <div style="margin-bottom: 16px;">
+            <label style="display: block; margin-bottom: 4px; font-weight: bold;">Wali Kelas</label>
+            <input type="text" name="wali_kelas" value="{{ old('wali_kelas', $profil->wali_kelas ?? '') }}"
+                style="width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px;">
+        </div>
+
+        <div style="margin-bottom: 16px;">
             <label style="display: block; margin-bottom: 4px; font-weight: bold;">Jenis Kelamin</label>
             <select name="jenis_kelamin" style="width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px;">
                 <option value="">-- Pilih --</option>

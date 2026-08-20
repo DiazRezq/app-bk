@@ -115,4 +115,47 @@ class InstrumenController extends Controller
 
         return view('guru.instrumen.rekap', compact('instrumen'));
     }
+
+    public function edit(Instrument $instrumen)
+{
+    abort_if($instrumen->guru_id !== auth()->id(), 403);
+    return view('guru.instrumen.edit', compact('instrumen'));
+}
+
+public function update(Request $request, Instrument $instrumen)
+{
+    abort_if($instrumen->guru_id !== auth()->id(), 403);
+
+    $request->validate([
+        'judul'     => ['required', 'string', 'max:255'],
+        'deskripsi' => ['nullable', 'string'],
+    ]);
+
+    $instrumen->update([
+        'judul'     => $request->judul,
+        'deskripsi' => $request->deskripsi,
+    ]);
+
+    return back()->with('success', 'Instrumen berhasil diperbarui.');
+}
+
+public function destroy(Instrument $instrumen)
+{
+    abort_if($instrumen->guru_id !== auth()->id(), 403);
+    $instrumen->questions()->each(fn($q) => $q->responses()->delete());
+    $instrumen->questions()->delete();
+    $instrumen->delete();
+
+    return redirect()->route('guru.instrumen.index')
+                     ->with('success', 'Instrumen berhasil dihapus.');
+}
+
+public function destroyQuestion(Instrument $instrumen, Question $question)
+{
+    abort_if($instrumen->guru_id !== auth()->id(), 403);
+    $question->responses()->delete();
+    $question->delete();
+
+    return back()->with('success', 'Pertanyaan berhasil dihapus.');
+}
 }

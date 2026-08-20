@@ -44,6 +44,7 @@ Route::middleware(['auth', 'role:guru'])->prefix('guru')->name('guru.')->group(f
     Route::post('/laporan', [GuruLaporanController::class, 'store'])->name('laporan.store');
     Route::get('/laporan/{laporan}', [GuruLaporanController::class, 'show'])->name('laporan.show');
     Route::get('/laporan/{laporan}/pdf', [GuruLaporanController::class, 'exportPdf'])->name('laporan.pdf');
+    Route::get('/siswa/{user}', [SiswaController::class, 'show'])->name('siswa.show');
 
     // Psikotest
     Route::get('/psikotes', [PsikotesController::class, 'index'])->name('psikotes.index');
@@ -60,6 +61,10 @@ Route::middleware(['auth', 'role:guru'])->prefix('guru')->name('guru.')->group(f
     Route::patch('/instrumen/{instrumen}/publish', [InstrumenController::class, 'publish'])->name('instrumen.publish');
     Route::patch('/instrumen/{instrumen}/close', [InstrumenController::class, 'close'])->name('instrumen.close');
     Route::get('/instrumen/{instrumen}/rekap', [InstrumenController::class, 'rekap'])->name('instrumen.rekap');
+    Route::get('/instrumen/{instrumen}/edit', [InstrumenController::class, 'edit'])->name('instrumen.edit');
+    Route::put('/instrumen/{instrumen}', [InstrumenController::class, 'update'])->name('instrumen.update');
+    Route::delete('/instrumen/{instrumen}', [InstrumenController::class, 'destroy'])->name('instrumen.destroy');
+    Route::delete('/instrumen/{instrumen}/question/{question}', [InstrumenController::class, 'destroyQuestion'])->name('instrumen.question.destroy');
 });
 
 // ═══════════════════════════════

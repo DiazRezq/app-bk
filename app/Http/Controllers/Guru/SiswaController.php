@@ -10,14 +10,48 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class SiswaController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $siswas = User::where('role', 'siswa')
-                      ->with('siswaProfile')
-                      ->latest()
-                      ->paginate(20);
+        $query = User::where('role', 'siswa')
+                     ->with('siswaProfile')
+                     ->latest();
 
-        return view('guru.siswa.index', compact('siswas'));
+        // Search by nama
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhereHas('siswaProfile', function ($q) use ($search) {
+                      $q->where('nis', 'like', "%{$search}%");
+                  });
+            });
+        }
+
+        // Filter by kelas
+        if ($request->filled('kelas')) {
+            $query->whereHas('siswaProfile', function ($q) use ($request) {
+                $q->where('kelas', $request->kelas);
+            });
+        }
+
+        $siswas = $query->paginate(20)->withQueryString();
+
+        // Ambil daftar kelas unik untuk dropdown filter
+        $kelasList = \App\Models\SiswaProfile::select('kelas')
+                        ->whereNotNull('kelas')
+                        ->distinct()
+                        ->orderBy('kelas')
+                        ->pluck('kelas');
+
+        return view('guru.siswa.index', compact('siswas', 'kelasList'));
+    }
+
+    public function show(User $user)
+    {
+        abort_if($user->role !== 'siswa', 403);
+        $user->load('siswaProfile');
+
+        return view('guru.siswa.show', compact('user'));
     }
 
     public function import(Request $request)

@@ -23,6 +23,7 @@ class ProfilController extends Controller
         $request->validate([
             'nama'          => ['required', 'string', 'max:255'],
             'kelas'         => ['required', 'string', 'max:50'],
+            'wali_kelas'    => ['nullable', 'string', 'max:255'],
             'jenis_kelamin' => ['required', 'in:L,P'],
             'tanggal_lahir' => ['required', 'date'],
             'alamat'        => ['required', 'string'],
@@ -51,6 +52,7 @@ class ProfilController extends Controller
         // Update atau buat profil
         $profil->update([
             'kelas'         => $request->kelas,
+            'wali_kelas'    => $request->wali_kelas,
             'jenis_kelamin' => $request->jenis_kelamin,
             'tanggal_lahir' => $request->tanggal_lahir,
             'alamat'        => $request->alamat,
