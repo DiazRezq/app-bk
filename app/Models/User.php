@@ -89,4 +89,26 @@ class User extends Authenticatable
     {
         return $this->hasMany(Instrument::class, 'guru_id');
     }
+
+    public function isSuperAdmin(): bool
+{
+    return $this->role === 'super_admin';
+}
+
+public function kelasAssignments()
+{
+    return $this->hasMany(GuruKelasAssignment::class, 'guru_id');
+}
+
+// Ambil daftar kelas yang di-assign ke guru ini pada tahun ajaran tertentu
+public function kelasList(?string $tahunAjaran = null): array
+{
+    $query = $this->kelasAssignments();
+    if ($tahunAjaran) {
+        $query->where('tahun_ajaran', $tahunAjaran);
+    }
+    return $query->pluck('kelas')->toArray();
+}
+
+    
 }

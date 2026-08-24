@@ -1,6 +1,10 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\SuperAdmin\DashboardController as SuperAdminDashboard;
+use App\Http\Controllers\SuperAdmin\GuruController as SuperAdminGuruController;
+use App\Http\Controllers\SuperAdmin\KelasController as SuperAdminKelasController;
+use App\Http\Controllers\SuperAdmin\SiswaController as SuperAdminSiswaController;
 use App\Http\Controllers\Guru\DashboardController as GuruDashboard;
 use App\Http\Controllers\Guru\SiswaController;
 use App\Http\Controllers\Guru\JadwalSettingController;
@@ -94,6 +98,38 @@ Route::middleware(['auth', 'role:siswa'])->prefix('siswa')->name('siswa.')->grou
         Route::get('/laporan', [SiswaLaporanController::class, 'index'])->name('laporan.index');
         Route::get('/laporan/{laporan}', [SiswaLaporanController::class, 'show'])->name('laporan.show');
     });
+});
+
+// ═══════════════════════════════
+// Routes Super Admin
+// ═══════════════════════════════
+Route::middleware(['auth', 'role:super_admin'])
+     ->prefix('superadmin')
+     ->name('superadmin.')
+     ->group(function () {
+
+    Route::get('/dashboard', [SuperAdminDashboard::class, 'index'])->name('dashboard');
+
+    // Manajemen guru
+    Route::get('/guru', [SuperAdminGuruController::class, 'index'])->name('guru.index');
+    Route::get('/guru/create', [SuperAdminGuruController::class, 'create'])->name('guru.create');
+    Route::post('/guru', [SuperAdminGuruController::class, 'store'])->name('guru.store');
+    Route::get('/guru/{user}/edit', [SuperAdminGuruController::class, 'edit'])->name('guru.edit');
+    Route::put('/guru/{user}', [SuperAdminGuruController::class, 'update'])->name('guru.update');
+    Route::delete('/guru/{user}', [SuperAdminGuruController::class, 'destroy'])->name('guru.destroy');
+
+    // Pembagian kelas
+    Route::get('/kelas', [SuperAdminKelasController::class, 'index'])->name('kelas.index');
+    Route::post('/kelas', [SuperAdminKelasController::class, 'store'])->name('kelas.store');
+    Route::delete('/kelas/{assignment}', [SuperAdminKelasController::class, 'destroy'])->name('kelas.destroy');
+
+    // Kenaikan kelas & alumni
+    Route::get('/siswa', [SuperAdminSiswaController::class, 'index'])->name('siswa.index');
+    Route::patch('/siswa/{user}/kelas', [SuperAdminSiswaController::class, 'updateKelas'])->name('siswa.update-kelas');
+    Route::patch('/siswa/{user}/lulus', [SuperAdminSiswaController::class, 'luluskan'])->name('siswa.luluskan');
+    Route::post('/siswa/upload-kenaikan', [SuperAdminSiswaController::class, 'uploadKenaikanKelas'])->name('siswa.upload-kenaikan');
+    Route::get('/siswa/export-excel', [SuperAdminSiswaController::class, 'exportExcel'])->name('siswa.export-excel');
+    Route::get('/siswa/export-pdf', [SuperAdminSiswaController::class, 'exportPdf'])->name('siswa.export-pdf');
 });
 
 require __DIR__.'/auth.php';

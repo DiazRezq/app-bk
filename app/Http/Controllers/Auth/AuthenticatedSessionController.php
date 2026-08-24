@@ -30,11 +30,19 @@ class AuthenticatedSessionController extends Controller
 
         $user = auth()->user();
 
+        if ($user->isSuperAdmin()) {
+         return redirect()->route('superadmin.dashboard');
+        }
+
         if ($user->isGuru()) {
             return redirect()->route('guru.dashboard');
         }
 
-return redirect()->route('siswa.dashboard');
+        if ($user->isGuru()) {
+            return redirect()->route('guru.dashboard');
+        }
+
+        return redirect()->route('siswa.dashboard');
     }
 
     /**

@@ -11,6 +11,15 @@ class GuruSeeder extends Seeder
 {
     public function run(): void
     {
+        // Super Admin
+        User::create([
+            'name'     => 'Super Admin',
+            'username' => 'superadmin',
+            'email'    => 'admin@sekolah.sch.id',
+            'role'     => 'super_admin',
+            'password' => Hash::make('password123'),
+        ]);
+
         $guru1 = User::create([
             'name'     => 'Guru BK Satu',
             'username' => 'gurubk1',
@@ -43,5 +52,6 @@ class GuruSeeder extends Seeder
             'durasi_slot_menit'=> 30,
             'hari_aktif'       => json_encode(['Senin','Selasa','Rabu','Kamis','Jumat']),
         ]);
+        
     }
 }
