@@ -89,10 +89,6 @@ Route::middleware(['auth', 'role:guru'])->prefix('guru')->name('guru.')->group(f
     Route::get('/poin/{user}', [PoinController::class, 'show'])->name('poin.show');
     Route::post('/poin/{user}', [PoinController::class, 'store'])->name('poin.store');
     Route::delete('/poin/{poin}', [PoinController::class, 'destroy'])->name('poin.destroy');
-    Route::get('/master-poin', [MasterPoinController::class, 'index'])->name('master-poin.index');
-    Route::put('/master-poin/{jenis}', [MasterPoinController::class, 'update'])->name('master-poin.update');
-    Route::delete('/master-poin/{jenis}', [MasterPoinController::class, 'destroy'])->name('master-poin.destroy');
-    Route::post('/master-poin', [MasterPoinController::class, 'store'])->name('master-poin.store');
     
 });
 
@@ -146,6 +142,10 @@ Route::middleware(['auth', 'role:super_admin'])
     Route::get('/password-reset', [SuperAdminPasswordResetController::class, 'index'])->name('password-reset.index');
     Route::patch('/password-reset/{request}/approve', [SuperAdminPasswordResetController::class, 'approve'])->name('password-reset.approve');
     Route::patch('/password-reset/{request}/reject', [SuperAdminPasswordResetController::class, 'reject'])->name('password-reset.reject');
+    Route::get('/master-poin', [MasterPoinController::class, 'index'])->name('master-poin.index');
+    Route::post('/master-poin', [MasterPoinController::class, 'store'])->name('master-poin.store');
+    Route::put('/master-poin/{jenis}', [MasterPoinController::class, 'update'])->name('master-poin.update');
+    Route::delete('/master-poin/{jenis}', [MasterPoinController::class, 'destroy'])->name('master-poin.destroy');
 
     // Pembagian kelas
     Route::get('/kelas', [SuperAdminKelasController::class, 'index'])->name('kelas.index');
