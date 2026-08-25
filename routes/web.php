@@ -3,6 +3,10 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\SuperAdmin\DashboardController as SuperAdminDashboard;
 use App\Http\Controllers\SuperAdmin\GuruController as SuperAdminGuruController;
+use App\Http\Controllers\SuperAdmin\WaliKelasController as SuperAdminWaliKelasController;
+use App\Http\Controllers\SuperAdmin\PasswordResetController as SuperAdminPasswordResetController;
+use App\Http\Controllers\Guru\WaliKelasController;
+use App\Http\Controllers\Guru\PasswordResetController;
 use App\Http\Controllers\SuperAdmin\KelasController as SuperAdminKelasController;
 use App\Http\Controllers\SuperAdmin\SiswaController as SuperAdminSiswaController;
 use App\Http\Controllers\Guru\DashboardController as GuruDashboard;
@@ -19,6 +23,7 @@ use App\Http\Controllers\Siswa\NotifikasiController;
 use App\Http\Controllers\Guru\InstrumenController;
 use App\Http\Controllers\Siswa\InstrumenController as SiswaInstrumenController;
 
+
 Route::get('/', function () {
     return redirect()->route('login');
 });
@@ -28,10 +33,16 @@ Route::get('/', function () {
 // ═══════════════════════════════
 Route::middleware(['auth', 'role:guru'])->prefix('guru')->name('guru.')->group(function () {
     Route::get('/dashboard', [GuruDashboard::class, 'index'])->name('dashboard');
+    Route::post('/siswa/wali-kelas', [WaliKelasController::class, 'store'])->name('siswa.wali-kelas.store');
+    Route::get('/password-reset', [PasswordResetController::class, 'index'])->name('password-reset.index');
+    Route::post('/password-reset', [PasswordResetController::class, 'store'])->name('password-reset.store');
+    Route::get('/password-reset/set', [PasswordResetController::class, 'showSetForm'])->name('password-reset.set');
+    Route::post('/password-reset/set', [PasswordResetController::class, 'setPassword'])->name('password-reset.set-password');
 
     // Manajemen siswa
     Route::get('/siswa', [SiswaController::class, 'index'])->name('siswa.index');
     Route::post('/siswa/import', [SiswaController::class, 'import'])->name('siswa.import');
+    Route::delete('/siswa/{user}', [SiswaController::class, 'destroy'])->name('siswa.destroy');
 
     // Jadwal
     Route::get('/jadwal', [JadwalSettingController::class, 'edit'])->name('jadwal.edit');
@@ -117,6 +128,10 @@ Route::middleware(['auth', 'role:super_admin'])
     Route::get('/guru/{user}/edit', [SuperAdminGuruController::class, 'edit'])->name('guru.edit');
     Route::put('/guru/{user}', [SuperAdminGuruController::class, 'update'])->name('guru.update');
     Route::delete('/guru/{user}', [SuperAdminGuruController::class, 'destroy'])->name('guru.destroy');
+    Route::post('/siswa/wali-kelas', [SuperAdminWaliKelasController::class, 'store'])->name('siswa.wali-kelas.store');
+    Route::get('/password-reset', [SuperAdminPasswordResetController::class, 'index'])->name('password-reset.index');
+    Route::patch('/password-reset/{request}/approve', [SuperAdminPasswordResetController::class, 'approve'])->name('password-reset.approve');
+    Route::patch('/password-reset/{request}/reject', [SuperAdminPasswordResetController::class, 'reject'])->name('password-reset.reject');
 
     // Pembagian kelas
     Route::get('/kelas', [SuperAdminKelasController::class, 'index'])->name('kelas.index');
@@ -130,6 +145,7 @@ Route::middleware(['auth', 'role:super_admin'])
     Route::post('/siswa/upload-kenaikan', [SuperAdminSiswaController::class, 'uploadKenaikanKelas'])->name('siswa.upload-kenaikan');
     Route::get('/siswa/export-excel', [SuperAdminSiswaController::class, 'exportExcel'])->name('siswa.export-excel');
     Route::get('/siswa/export-pdf', [SuperAdminSiswaController::class, 'exportPdf'])->name('siswa.export-pdf');
+    Route::delete('/siswa/{user}', [SuperAdminSiswaController::class, 'destroy'])->name('siswa.destroy');
 });
 
 require __DIR__.'/auth.php';

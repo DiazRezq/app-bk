@@ -64,4 +64,29 @@ class SiswaController extends Controller
 
         return back()->with('success', 'Data siswa berhasil diimport.');
     }
+
+    public function destroy(User $user)
+{
+    abort_if($user->role !== 'siswa', 403);
+
+    $kelasDiassign = auth()->user()->getKelasDiassign();
+
+    // Kalau guru belum punya assignment kelas, tetap boleh hapus siswa
+    // Kalau sudah ada assignment, validasi kelas siswa
+    if (count($kelasDiassign) > 0) {
+        abort_if(
+            !in_array($user->siswaProfile?->kelas, $kelasDiassign),
+            403,
+            'Tidak bisa hapus siswa di luar kelas yang di-assign.'
+        );
+    }
+
+    $nama = $user->name;
+    $user->delete();
+
+    return back()->with('success', "Data siswa {$nama} berhasil dihapus.");
+}
+
+       
+    
 }

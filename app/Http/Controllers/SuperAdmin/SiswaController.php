@@ -117,4 +117,13 @@ class SiswaController extends Controller
         $pdf = Pdf::loadView('superadmin.siswa.alumni-pdf', compact('alumni', 'tahunLulus'));
         return $pdf->download('alumni-' . ($tahunLulus ?? 'semua') . '.pdf');
     }
+
+    public function destroy(User $user)
+{
+    abort_if($user->role !== 'siswa', 403);
+    $nama = $user->name;
+    $user->delete();
+
+    return back()->with('success', "Data siswa {$nama} berhasil dihapus.");
+}
 }

@@ -110,5 +110,18 @@ public function kelasList(?string $tahunAjaran = null): array
     return $query->pluck('kelas')->toArray();
 }
 
+public function getKelasDiassign(): array
+{
+    return $this->kelasAssignments()
+                ->pluck('kelas')
+                ->toArray();
+}
+
+public function bisaAksesKelas(string $kelas): bool
+{
+    if ($this->isSuperAdmin()) return true;
+    return in_array($kelas, $this->getKelasDiassign());
+}
+
     
 }

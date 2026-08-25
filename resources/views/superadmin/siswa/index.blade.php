@@ -87,6 +87,58 @@
         </div>
     </form>
 
+    {{-- Panel set wali kelas --}}
+@php
+    $kelasUnikAll = \App\Models\SiswaProfile::select('kelas')
+                        ->whereNotNull('kelas')
+                        ->distinct()
+                        ->orderBy('kelas')
+                        ->pluck('kelas');
+
+    $waliKelasAll = \App\Models\WaliKelas::whereIn('kelas', $kelasUnikAll)
+                        ->get()->keyBy('kelas');
+@endphp
+
+@if($kelasUnikAll->count() > 0)
+<div class="bg-white rounded-xl border border-gray-200 p-5 mb-5">
+    <h2 class="text-sm font-semibold text-gray-700 mb-4">Set Wali Kelas per Kelas</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        @foreach($kelasUnikAll as $kls)
+            @php $wali = $waliKelasAll[$kls] ?? null; @endphp
+            <div class="border border-gray-100 rounded-lg p-3">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold bg-amber-50 text-amber-700
+                                 px-2.5 py-1 rounded-full">Kelas {{ $kls }}</span>
+                    @if($wali)
+                        <span class="text-xs text-green-600">✓</span>
+                    @endif
+                </div>
+                <form action="{{ route('superadmin.siswa.wali-kelas.store') }}" method="POST"
+                      class="flex gap-2">
+                    @csrf
+                    <input type="hidden" name="kelas" value="{{ $kls }}">
+                    <input type="hidden" name="tahun_ajaran"
+                           value="{{ $wali->tahun_ajaran ?? date('Y') . '/' . (date('Y')+1) }}">
+                    <input type="text" name="nama_wali"
+                           value="{{ $wali->nama_wali ?? '' }}"
+                           placeholder="Nama wali kelas..."
+                           class="flex-1 text-xs border border-gray-200 rounded-lg px-3 py-2
+                                  focus:outline-none focus:ring-2 focus:ring-amber-300">
+                    <button type="submit"
+                            class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-medium
+                                   px-3 py-2 rounded-lg transition-colors">
+                        Set
+                    </button>
+                </form>
+                @if($wali)
+                    <p class="text-xs text-gray-400 mt-1.5">{{ $wali->nama_wali }}</p>
+                @endif
+            </div>
+        @endforeach
+    </div>
+</div>
+@endif
+
     {{-- Tabel siswa --}}
     <div class="bg-white rounded-xl border border-gray-200">
         <div class="overflow-x-auto">

@@ -107,6 +107,16 @@
                     Pengaturan Jadwal
                 </a>
 
+                <a href="{{ route('guru.password-reset.index') }}"
+                    class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors
+                            {{ request()->routeIs('guru.password-reset.*') ? 'bg-violet-50 text-violet-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900' }}">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+                        </svg>
+                        Reset Password
+                </a>
+
                 {{-- Logout --}}
                 <div class="pt-4 border-t border-gray-100 mt-4">
                     <form method="POST" action="{{ route('logout') }}">
@@ -246,6 +256,32 @@
         }
     }
 </script>
+        @if(session('success'))
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        Swal.fire({
+            icon: 'success',
+            title: 'Berhasil!',
+            text: '{{ session('success') }}',
+            confirmButtonColor: '#7c3aed',
+            timer: 3000,
+            timerProgressBar: true,
+        });
+    });
+</script>
+@endif
 
+@if(session('warning'))
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        Swal.fire({
+            icon: 'warning',
+            title: 'Perhatian',
+            text: '{{ session('warning') }}',
+            confirmButtonColor: '#7c3aed',
+        });
+    });
+</script>
+@endif
 </body>
 </html>
