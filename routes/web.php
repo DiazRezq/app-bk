@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\SuperAdmin\DashboardController as SuperAdminDashboard;
 use App\Http\Controllers\SuperAdmin\GuruController as SuperAdminGuruController;
 use App\Http\Controllers\SuperAdmin\WaliKelasController as SuperAdminWaliKelasController;
+use App\Http\Controllers\Guru\ProfilController as GuruProfilController;
 use App\Http\Controllers\SuperAdmin\PasswordResetController as SuperAdminPasswordResetController;
 use App\Http\Controllers\Guru\WaliKelasController;
 use App\Http\Controllers\Guru\PoinController;
@@ -40,6 +41,8 @@ Route::middleware(['auth', 'role:guru'])->prefix('guru')->name('guru.')->group(f
     Route::post('/password-reset', [PasswordResetController::class, 'store'])->name('password-reset.store');
     Route::get('/password-reset/set', [PasswordResetController::class, 'showSetForm'])->name('password-reset.set');
     Route::post('/password-reset/set', [PasswordResetController::class, 'setPassword'])->name('password-reset.set-password');
+    Route::get('/profil', [GuruProfilController::class, 'edit'])->name('profil.edit');
+Route::put('/profil', [GuruProfilController::class, 'update'])->name('profil.update');
     
 
     // Manajemen siswa

@@ -35,9 +35,22 @@
 
             {{-- User info --}}
             <div class="px-6 py-4 border-b border-gray-100">
-                <div class="text-xs text-gray-400 uppercase tracking-wide mb-1">Login sebagai</div>
-                <div class="font-semibold text-gray-700 text-sm">{{ auth()->user()->name }}</div>
-                <div class="text-xs text-violet-600 font-medium">Guru BK</div>
+                    <div class="flex items-center gap-3">
+                        @if(auth()->user()->foto)
+                            <img src="{{ Storage::url(auth()->user()->foto) }}"
+                                class="w-9 h-9 rounded-full object-cover">
+                        @else
+                            <div class="w-9 h-9 rounded-full bg-violet-100 flex items-center
+                                        justify-center text-violet-600 text-sm font-bold">
+                                {{ substr(auth()->user()->name, 0, 1) }}
+                            </div>
+                        @endif
+                        <div>
+                            <div class="font-semibold text-gray-700 text-sm">{{ auth()->user()->name }}</div>
+                            <a href="{{ route('guru.profil.edit') }}"
+                            class="text-xs text-violet-600 hover:underline">Edit Profil</a>
+                        </div>
+                    </div>
             </div>
 
             {{-- Navigation --}}
