@@ -6,6 +6,7 @@ use App\Http\Controllers\SuperAdmin\GuruController as SuperAdminGuruController;
 use App\Http\Controllers\SuperAdmin\WaliKelasController as SuperAdminWaliKelasController;
 use App\Http\Controllers\SuperAdmin\PasswordResetController as SuperAdminPasswordResetController;
 use App\Http\Controllers\Guru\WaliKelasController;
+use App\Http\Controllers\Guru\PoinController;
 use App\Http\Controllers\Guru\PasswordResetController;
 use App\Http\Controllers\SuperAdmin\KelasController as SuperAdminKelasController;
 use App\Http\Controllers\SuperAdmin\SiswaController as SuperAdminSiswaController;
@@ -22,6 +23,7 @@ use App\Http\Controllers\Siswa\LaporanController as SiswaLaporanController;
 use App\Http\Controllers\Siswa\NotifikasiController;
 use App\Http\Controllers\Guru\InstrumenController;
 use App\Http\Controllers\Siswa\InstrumenController as SiswaInstrumenController;
+use App\Http\Controllers\SuperAdmin\MasterPoinController;
 
 
 Route::get('/', function () {
@@ -38,6 +40,7 @@ Route::middleware(['auth', 'role:guru'])->prefix('guru')->name('guru.')->group(f
     Route::post('/password-reset', [PasswordResetController::class, 'store'])->name('password-reset.store');
     Route::get('/password-reset/set', [PasswordResetController::class, 'showSetForm'])->name('password-reset.set');
     Route::post('/password-reset/set', [PasswordResetController::class, 'setPassword'])->name('password-reset.set-password');
+    
 
     // Manajemen siswa
     Route::get('/siswa', [SiswaController::class, 'index'])->name('siswa.index');
@@ -80,6 +83,17 @@ Route::middleware(['auth', 'role:guru'])->prefix('guru')->name('guru.')->group(f
     Route::put('/instrumen/{instrumen}', [InstrumenController::class, 'update'])->name('instrumen.update');
     Route::delete('/instrumen/{instrumen}', [InstrumenController::class, 'destroy'])->name('instrumen.destroy');
     Route::delete('/instrumen/{instrumen}/question/{question}', [InstrumenController::class, 'destroyQuestion'])->name('instrumen.question.destroy');
+
+    // Poin siswa
+    Route::get('/poin', [PoinController::class, 'index'])->name('poin.index');
+    Route::get('/poin/{user}', [PoinController::class, 'show'])->name('poin.show');
+    Route::post('/poin/{user}', [PoinController::class, 'store'])->name('poin.store');
+    Route::delete('/poin/{poin}', [PoinController::class, 'destroy'])->name('poin.destroy');
+    Route::get('/master-poin', [MasterPoinController::class, 'index'])->name('master-poin.index');
+    Route::put('/master-poin/{jenis}', [MasterPoinController::class, 'update'])->name('master-poin.update');
+    Route::delete('/master-poin/{jenis}', [MasterPoinController::class, 'destroy'])->name('master-poin.destroy');
+    Route::post('/master-poin', [MasterPoinController::class, 'store'])->name('master-poin.store');
+    
 });
 
 // ═══════════════════════════════

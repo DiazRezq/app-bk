@@ -193,6 +193,24 @@
             </button>
         </form>
     </td>
+        <td class="px-5 py-3">
+    <div class="flex items-center gap-3">
+        <a href="{{ route('guru.poin.show', $siswa) }}"
+           class="text-xs font-medium bg-violet-50 text-violet-600 hover:bg-violet-100
+                  px-2.5 py-1.5 rounded-lg transition-colors">
+            Poin
+        </a>
+        <form action="{{ route('guru.siswa.destroy', $siswa) }}" method="POST"
+              class="delete-form">
+            @csrf @method('DELETE')
+            <button type="button"
+                    onclick="confirmDelete(this, '{{ $siswa->name }}')"
+                    class="text-xs text-red-500 hover:text-red-700 hover:underline">
+                Hapus
+            </button>
+        </form>
+    </div>
+</td>
 </tr>
                     @empty
                         <tr>

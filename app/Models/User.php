@@ -66,6 +66,11 @@ class User extends Authenticatable
         return $this->hasMany(LaporanKonseling::class, 'siswa_id');
     }
 
+    public function poinSiswa()
+{
+    return $this->hasMany(PoinSiswa::class, 'siswa_id');
+}
+
     // Relasi laporan sebagai guru
     public function laporanSebagaiGuru()
     {
