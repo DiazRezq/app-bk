@@ -1,61 +1,59 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <title>Angket & Instrumen</title>
-</head>
-<body style="font-family: sans-serif; padding: 40px;">
-
-    <h1>Angket & Instrumen</h1>
+<x-layouts.siswa title="Angket & Instrumen">
 
     @if(session('success'))
-        <div style="background: #d1fae5; padding: 12px; border-radius: 6px; margin-bottom: 16px;">
-            {{ session('success') }}
+        <div class="bg-green-50 border border-green-200 text-green-700 px-4 py-3
+                    rounded-lg text-sm mb-5">
+            ✓ {{ session('success') }}
         </div>
     @endif
 
-    @if(session('info'))
-        <div style="background: #eff6ff; padding: 12px; border-radius: 6px; margin-bottom: 16px;">
-            {{ session('info') }}
+    @if($instrumens->isEmpty())
+        <div class="bg-white rounded-xl border border-gray-200 p-10 text-center">
+            <div class="text-4xl mb-3">📋</div>
+            <p class="text-sm text-gray-500">Belum ada angket yang tersedia saat ini.</p>
+            <p class="text-xs text-gray-400 mt-1">Guru BK akan membagikan angket jika diperlukan.</p>
         </div>
-    @endif
-
-    <div style="display: grid; gap: 16px;">
-        @forelse($instrumens as $item)
-            @php $sudah = in_array($item->id, $sudahIsi); @endphp
-            <div style="border: 1px solid {{ $sudah ? '#bbf7d0' : '#e5e7eb' }};
-                        border-radius: 10px; padding: 20px;
-                        background: {{ $sudah ? '#f0fdf4' : '#fff' }};">
-                <div style="display: flex; justify-content: space-between; align-items: start;">
-                    <div>
-                        <h2 style="margin: 0 0 6px 0; font-size: 1.1rem;">{{ $item->judul }}</h2>
-                        <p style="margin: 0; color: #6b7280; font-size: 0.875rem;">
-                            {{ $item->deskripsi ?? '' }} &nbsp;·&nbsp; {{ $item->questions_count }} pertanyaan
-                        </p>
+    @else
+        <div class="space-y-4">
+            @foreach($instrumens as $item)
+                @php $sudah = in_array($item->id, $sudahIsi); @endphp
+                <div class="bg-white rounded-xl border {{ $sudah ? 'border-green-200' : 'border-gray-200' }}
+                            p-5 {{ $sudah ? 'bg-green-50/30' : '' }}">
+                    <div class="flex items-start justify-between gap-4">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2 mb-1">
+                                <h3 class="text-sm font-semibold text-gray-800">{{ $item->judul }}</h3>
+                                @if($sudah)
+                                    <span class="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">
+                                        ✓ Sudah diisi
+                                    </span>
+                                @endif
+                            </div>
+                            <p class="text-xs text-gray-500">
+                                {{ $item->deskripsi ?? 'Tidak ada deskripsi.' }}
+                            </p>
+                            <p class="text-xs text-gray-400 mt-1">
+                                {{ $item->questions_count }} pertanyaan
+                            </p>
+                        </div>
+                        @if(!$sudah)
+                            <a href="{{ route('siswa.instrumen.show', $item) }}"
+                               class="bg-violet-600 hover:bg-violet-700 text-white text-sm font-medium
+                                      px-4 py-2 rounded-lg transition-colors whitespace-nowrap shrink-0">
+                                Isi Sekarang
+                            </a>
+                        @else
+                            <div class="w-10 h-10 rounded-full bg-green-100 flex items-center
+                                        justify-center shrink-0">
+                                <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                                </svg>
+                            </div>
+                        @endif
                     </div>
-                    @if($sudah)
-                        <span style="background: #d1fae5; color: #065f46; padding: 6px 14px;
-                                     border-radius: 20px; font-size: 0.875rem; white-space: nowrap;">
-                            ✓ Sudah diisi
-                        </span>
-                    @else
-                        <a href="{{ route('siswa.instrumen.show', $item) }}"
-                           style="background: #3b82f6; color: white; padding: 8px 18px;
-                                  border-radius: 6px; text-decoration: none; white-space: nowrap;">
-                            Isi Sekarang
-                        </a>
-                    @endif
                 </div>
-            </div>
-        @empty
-            <div style="text-align: center; padding: 40px; color: #6b7280;">
-                Belum ada instrumen yang tersedia saat ini.
-            </div>
-        @endforelse
-    </div>
+            @endforeach
+        </div>
+    @endif
 
-    <br>
-    <a href="{{ route('siswa.dashboard') }}">← Kembali ke Dashboard</a>
-
-</body>
-</html>
+</x-layouts.siswa>

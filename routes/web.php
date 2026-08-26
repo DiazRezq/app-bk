@@ -25,6 +25,7 @@ use App\Http\Controllers\Siswa\NotifikasiController;
 use App\Http\Controllers\Guru\InstrumenController;
 use App\Http\Controllers\Siswa\InstrumenController as SiswaInstrumenController;
 use App\Http\Controllers\SuperAdmin\MasterPoinController;
+use App\Http\Controllers\Siswa\PoinController as SiswaPoinController;
 
 
 Route::get('/', function () {
@@ -42,7 +43,7 @@ Route::middleware(['auth', 'role:guru'])->prefix('guru')->name('guru.')->group(f
     Route::get('/password-reset/set', [PasswordResetController::class, 'showSetForm'])->name('password-reset.set');
     Route::post('/password-reset/set', [PasswordResetController::class, 'setPassword'])->name('password-reset.set-password');
     Route::get('/profil', [GuruProfilController::class, 'edit'])->name('profil.edit');
-Route::put('/profil', [GuruProfilController::class, 'update'])->name('profil.update');
+    Route::put('/profil', [GuruProfilController::class, 'update'])->name('profil.update');
     
 
     // Manajemen siswa
@@ -92,6 +93,7 @@ Route::put('/profil', [GuruProfilController::class, 'update'])->name('profil.upd
     Route::get('/poin/{user}', [PoinController::class, 'show'])->name('poin.show');
     Route::post('/poin/{user}', [PoinController::class, 'store'])->name('poin.store');
     Route::delete('/poin/{poin}', [PoinController::class, 'destroy'])->name('poin.destroy');
+
     
 });
 
@@ -111,6 +113,7 @@ Route::middleware(['auth', 'role:siswa'])->prefix('siswa')->name('siswa.')->grou
         Route::get('/instrumen', [SiswaInstrumenController::class, 'index'])->name('instrumen.index');
         Route::get('/instrumen/{instrumen}', [SiswaInstrumenController::class, 'show'])->name('instrumen.show');
         Route::post('/instrumen/{instrumen}', [SiswaInstrumenController::class, 'submit'])->name('instrumen.submit');
+        Route::get('/poin', [SiswaPoinController::class, 'index'])->name('poin.index');
 
         // Booking
         Route::get('/booking', [SiswaBookingController::class, 'index'])->name('booking.index');

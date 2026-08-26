@@ -1,125 +1,179 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <title>Lengkapi Profil</title>
-</head>
-<body style="font-family: sans-serif; padding: 40px; max-width: 600px; margin: 0 auto;">
+@php use Illuminate\Support\Facades\Storage; @endphp
+<x-layouts.siswa title="Profil Saya">
 
-    <h1>Profil Saya</h1>
+    <div class="max-w-2xl">
+        <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
 
-    @if(session('success'))
-        <div style="background: #d1fae5; padding: 12px; border-radius: 6px; margin-bottom: 16px;">
-            {{ session('success') }}
+            {{-- Header --}}
+            <div class="bg-violet-600 px-6 py-8 flex items-center gap-5">
+                @if($profil && $profil->foto)
+                    <img src="{{ Storage::url($profil->foto) }}"
+                         class="w-20 h-20 rounded-full object-cover ring-4 ring-white/30">
+                @else
+                    <div class="w-20 h-20 rounded-full bg-white/20 flex items-center
+                                justify-center text-white text-3xl font-bold">
+                        {{ substr($user->name, 0, 1) }}
+                    </div>
+                @endif
+                <div>
+                    <h2 class="text-white font-bold text-lg">{{ $user->name }}</h2>
+                    <p class="text-violet-200 text-sm">
+                        NIS: {{ $profil->nis ?? '-' }}
+                    </p>
+                    <span class="text-xs bg-white/20 text-white px-2.5 py-1 rounded-full mt-1 inline-block">
+                        {{ $profil->kelas ?? '-' }} · {{ $profil->wali_kelas ?? 'Wali kelas belum diset' }}
+                    </span>
+                </div>
+            </div>
+
+            <form action="{{ route('siswa.profil.update') }}" method="POST"
+                  enctype="multipart/form-data" class="p-6 space-y-5">
+                @csrf
+                @method('PUT')
+
+                @if(session('success'))
+                    <div class="bg-green-50 border border-green-200 text-green-700 px-4 py-3
+                                rounded-lg text-sm">
+                        {{ session('success') }}
+                    </div>
+                @endif
+
+                @if(session('warning'))
+                    <div class="bg-amber-50 border border-amber-200 text-amber-700 px-4 py-3
+                                rounded-lg text-sm">
+                        ⚠️ {{ session('warning') }}
+                    </div>
+                @endif
+
+                {{-- Foto --}}
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1.5">Foto Profil</label>
+                    <div class="flex items-center gap-4">
+                        @if($profil && $profil->foto)
+                            <img src="{{ Storage::url($profil->foto) }}"
+                                 class="w-16 h-16 rounded-full object-cover border-2 border-gray-100">
+                        @else
+                            <div class="w-16 h-16 rounded-full bg-violet-100 flex items-center
+                                        justify-center text-violet-600 text-xl font-bold">
+                                {{ substr($user->name, 0, 1) }}
+                            </div>
+                        @endif
+                        <div>
+                            <input type="file" name="foto" accept="image/jpg,image/jpeg,image/png"
+                                   class="text-sm text-gray-500 file:mr-3 file:py-2 file:px-4
+                                          file:rounded-lg file:border-0 file:text-sm file:font-medium
+                                          file:bg-violet-50 file:text-violet-700 hover:file:bg-violet-100">
+                            <p class="text-xs text-gray-400 mt-1">JPG/PNG, maksimal 2MB</p>
+                        </div>
+                    </div>
+                    @error('foto') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                </div>
+
+                <div class="border-t border-gray-100 pt-5">
+                    <h3 class="text-sm font-semibold text-gray-700 mb-4">Data Pribadi</h3>
+                    <div class="space-y-4">
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1.5">Nama Lengkap</label>
+                            <input type="text" name="nama" value="{{ old('nama', $user->name) }}" required
+                                   class="w-full text-sm border border-gray-200 rounded-lg px-3 py-2.5
+                                          focus:outline-none focus:ring-2 focus:ring-violet-300">
+                            @error('nama') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1.5">NIS</label>
+                                <input type="text" value="{{ $profil->nis ?? '-' }}" disabled
+                                       class="w-full text-sm border border-gray-100 rounded-lg px-3 py-2.5
+                                              bg-gray-50 text-gray-400 cursor-not-allowed">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1.5">Kelas</label>
+                                <input type="text" value="{{ $profil->kelas ?? '-' }}" disabled
+                                       class="w-full text-sm border border-gray-100 rounded-lg px-3 py-2.5
+                                              bg-gray-50 text-gray-400 cursor-not-allowed">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1.5">Jenis Kelamin</label>
+                            <select name="jenis_kelamin"
+                                    class="w-full text-sm border border-gray-200 rounded-lg px-3 py-2.5
+                                           focus:outline-none focus:ring-2 focus:ring-violet-300">
+                                <option value="">-- Pilih --</option>
+                                <option value="L" {{ old('jenis_kelamin', $profil->jenis_kelamin ?? '') == 'L' ? 'selected' : '' }}>Laki-laki</option>
+                                <option value="P" {{ old('jenis_kelamin', $profil->jenis_kelamin ?? '') == 'P' ? 'selected' : '' }}>Perempuan</option>
+                            </select>
+                            @error('jenis_kelamin') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1.5">Tanggal Lahir</label>
+                            <input type="date" name="tanggal_lahir"
+                                   value="{{ old('tanggal_lahir', $profil->tanggal_lahir ?? '') }}"
+                                   class="w-full text-sm border border-gray-200 rounded-lg px-3 py-2.5
+                                          focus:outline-none focus:ring-2 focus:ring-violet-300">
+                            @error('tanggal_lahir') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1.5">Alamat</label>
+                            <textarea name="alamat" rows="2"
+                                      class="w-full text-sm border border-gray-200 rounded-lg px-3 py-2.5
+                                             focus:outline-none focus:ring-2 focus:ring-violet-300">{{ old('alamat', $profil->alamat ?? '') }}</textarea>
+                            @error('alamat') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1.5">No. HP Siswa</label>
+                                <input type="text" name="no_hp"
+                                       value="{{ old('no_hp', $profil->no_hp ?? '') }}"
+                                       class="w-full text-sm border border-gray-200 rounded-lg px-3 py-2.5
+                                              focus:outline-none focus:ring-2 focus:ring-violet-300">
+                                @error('no_hp') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1.5">Wali Kelas</label>
+                                <input type="text" name="wali_kelas"
+                                       value="{{ old('wali_kelas', $profil->wali_kelas ?? '') }}"
+                                       class="w-full text-sm border border-gray-100 rounded-lg px-3 py-2.5
+                                              bg-gray-50 text-gray-400 cursor-not-allowed" disabled>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border-t border-gray-100 pt-5">
+                    <h3 class="text-sm font-semibold text-gray-700 mb-4">Data Orang Tua</h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1.5">Nama Orang Tua</label>
+                            <input type="text" name="nama_ortu"
+                                   value="{{ old('nama_ortu', $profil->nama_ortu ?? '') }}"
+                                   class="w-full text-sm border border-gray-200 rounded-lg px-3 py-2.5
+                                          focus:outline-none focus:ring-2 focus:ring-violet-300">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1.5">No. HP Orang Tua</label>
+                            <input type="text" name="no_hp_ortu"
+                                   value="{{ old('no_hp_ortu', $profil->no_hp_ortu ?? '') }}"
+                                   class="w-full text-sm border border-gray-200 rounded-lg px-3 py-2.5
+                                          focus:outline-none focus:ring-2 focus:ring-violet-300">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit"
+                            class="bg-violet-600 hover:bg-violet-700 text-white text-sm font-medium
+                                   px-5 py-2.5 rounded-lg transition-colors">
+                        Simpan Profil
+                    </button>
+                </div>
+            </form>
         </div>
-    @endif
+    </div>
 
-    @if(session('warning'))
-        <div style="background: #fef3c7; padding: 12px; border-radius: 6px; margin-bottom: 16px;">
-            {{ session('warning') }}
-        </div>
-    @endif
-
-    {{-- Foto saat ini --}}
-    @if($profil && $profil->foto)
-        <div style="margin-bottom: 16px;">
-            <img src="{{ Storage::url($profil->foto) }}"
-                 alt="Foto Profil"
-                 style="width: 120px; height: 120px; object-fit: cover; border-radius: 50%; border: 3px solid #e5e7eb;">
-        </div>
-    @endif
-
-    <form action="{{ route('siswa.profil.update') }}" method="POST" enctype="multipart/form-data">
-        @csrf
-        @method('PUT')
-
-        <div style="margin-bottom: 16px;">
-            <label style="display: block; margin-bottom: 4px; font-weight: bold;">Nama Lengkap</label>
-            <input type="text" name="nama" value="{{ old('nama', $user->name) }}"
-                   style="width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px;">
-            @error('nama') <span style="color:red; font-size:0.875rem;">{{ $message }}</span> @enderror
-        </div>
-
-        <div style="margin-bottom: 16px;">
-            <label style="display: block; margin-bottom: 4px; font-weight: bold;">NIS</label>
-            <input type="text" value="{{ $profil->nis ?? '-' }}" disabled
-                   style="width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px; background: #f3f4f6;">
-        </div>
-
-        <div style="margin-bottom: 16px;">
-            <label style="display: block; margin-bottom: 4px; font-weight: bold;">Kelas</label>
-            <input type="text" name="kelas" value="{{ old('kelas', $profil->kelas ?? '') }}"
-                   style="width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px;">
-            @error('kelas') <span style="color:red; font-size:0.875rem;">{{ $message }}</span> @enderror
-        </div>
-
-        <div style="margin-bottom: 16px;">
-            <label style="display: block; margin-bottom: 4px; font-weight: bold;">Wali Kelas</label>
-            <input type="text" name="wali_kelas" value="{{ old('wali_kelas', $profil->wali_kelas ?? '') }}"
-                style="width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px;">
-        </div>
-
-        <div style="margin-bottom: 16px;">
-            <label style="display: block; margin-bottom: 4px; font-weight: bold;">Jenis Kelamin</label>
-            <select name="jenis_kelamin" style="width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px;">
-                <option value="">-- Pilih --</option>
-                <option value="L" {{ old('jenis_kelamin', $profil->jenis_kelamin ?? '') == 'L' ? 'selected' : '' }}>Laki-laki</option>
-                <option value="P" {{ old('jenis_kelamin', $profil->jenis_kelamin ?? '') == 'P' ? 'selected' : '' }}>Perempuan</option>
-            </select>
-            @error('jenis_kelamin') <span style="color:red; font-size:0.875rem;">{{ $message }}</span> @enderror
-        </div>
-
-        <div style="margin-bottom: 16px;">
-            <label style="display: block; margin-bottom: 4px; font-weight: bold;">Tanggal Lahir</label>
-            <input type="date" name="tanggal_lahir" value="{{ old('tanggal_lahir', $profil->tanggal_lahir ?? '') }}"
-                   style="width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px;">
-            @error('tanggal_lahir') <span style="color:red; font-size:0.875rem;">{{ $message }}</span> @enderror
-        </div>
-
-        <div style="margin-bottom: 16px;">
-            <label style="display: block; margin-bottom: 4px; font-weight: bold;">Alamat</label>
-            <textarea name="alamat" rows="3"
-                      style="width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px;">{{ old('alamat', $profil->alamat ?? '') }}</textarea>
-            @error('alamat') <span style="color:red; font-size:0.875rem;">{{ $message }}</span> @enderror
-        </div>
-
-        <div style="margin-bottom: 16px;">
-            <label style="display: block; margin-bottom: 4px; font-weight: bold;">No. HP Siswa</label>
-            <input type="text" name="no_hp" value="{{ old('no_hp', $profil->no_hp ?? '') }}"
-                   style="width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px;">
-            @error('no_hp') <span style="color:red; font-size:0.875rem;">{{ $message }}</span> @enderror
-        </div>
-
-        <div style="margin-bottom: 16px;">
-            <label style="display: block; margin-bottom: 4px; font-weight: bold;">Nama Orang Tua</label>
-            <input type="text" name="nama_ortu" value="{{ old('nama_ortu', $profil->nama_ortu ?? '') }}"
-                   style="width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px;">
-        </div>
-
-        <div style="margin-bottom: 16px;">
-            <label style="display: block; margin-bottom: 4px; font-weight: bold;">No. HP Orang Tua</label>
-            <input type="text" name="no_hp_ortu" value="{{ old('no_hp_ortu', $profil->no_hp_ortu ?? '') }}"
-                   style="width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px;">
-        </div>
-
-        <div style="margin-bottom: 24px;">
-            <label style="display: block; margin-bottom: 4px; font-weight: bold;">Foto Terbaru</label>
-            <input type="file" name="foto" accept="image/jpg,image/jpeg,image/png">
-            <p style="color: #6b7280; font-size: 0.875rem; margin-top: 4px;">Format: JPG/PNG, maksimal 2MB</p>
-            @error('foto') <span style="color:red; font-size:0.875rem;">{{ $message }}</span> @enderror
-        </div>
-
-        <button type="submit"
-                style="background: #3b82f6; color: white; padding: 10px 24px; border: none; border-radius: 6px; cursor: pointer; font-size: 1rem;">
-            Simpan Profil
-        </button>
-
-    </form>
-
-    <br>
-    @if($profil && $profil->foto)
-        <a href="{{ route('siswa.dashboard') }}">← Kembali ke Dashboard</a>
-    @endif
-
-</body>
-</html>
+</x-layouts.siswa>
