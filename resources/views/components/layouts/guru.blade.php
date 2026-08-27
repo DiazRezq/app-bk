@@ -305,5 +305,12 @@
     });
 </script>
 @endif
+{{-- Footer --}}
+<footer class="border-t border-gray-100 px-6 py-4 mt-auto">
+    <p class="text-xs text-gray-400 text-center">
+        © {{ date('Y') }} App BK — Bimbingan dan Konseling.
+        Oleh Diaz Rezqi Firmansyah.
+    </p>
+</footer>
 </body>
 </html>
